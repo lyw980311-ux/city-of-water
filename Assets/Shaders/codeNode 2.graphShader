@@ -1,0 +1,579 @@
+SchemaVersion: 1
+Nodes:
+  ChildNodes:
+    Node0:
+      DependencyIndex: 0
+      LevelID: 2
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        DepthMap:
+          Variable: false
+        ExtraOutputs:
+          Variable: false
+        Group:
+          String: ""
+        PixelSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        ScriptName:
+          String: anaTex
+        SortIndex:
+          Variable: 0
+        Texture:
+          ClassType2: TEXTURE_OBJECT_2D
+          IOType: 1
+        TextureSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        Title:
+          String: Anamorphic Mask
+        Tooltip:
+          String: ""
+      PositionX: -380
+      PositionY: 54
+      TemplateID: nodes_inputs_parameters_texture2d_object
+      TemplateVersionMinor: 1
+      Title1: Texture 2D Object Parameter
+      Title2: Anamorphic Mask
+    Node1:
+      DependencyIndex: 1
+      LevelID: 1
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 150.0, 190.0, 0.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: eyePos
+        SortIndex:
+          Variable: 1
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Start Spot (object space)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 176
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Start Spot (object space)
+    Node2:
+      DependencyIndex: 2
+      LevelID: 0
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Code:
+          ClassType1: TEXT
+          String: |-
+            input_texture_2d anaIn;
+            input_vec4 eyeIn;
+            input_vec4 waveIn;
+            input_vec4 nearIn;
+            input_vec4 flowIn;
+            input_vec4 waveKIn;
+            output_vec4 result;
+
+            // eyeIn = start spot in the floor meshes' object space (xyz) + wave speed in cm/s (w)
+            // waveIn = origins (x, z) of the two latest light rings; waveKIn = their radii (cm) and strengths 0..1, from
+            // the script. With both strengths 0 nothing is evaluated (a uniform branch).
+            float waveAt(vec3 P)
+            {
+            	if (waveKIn.z + waveKIn.w <= 0.0) return 0.0;
+            	float xA = (length(P.xz - waveIn.xy) - waveKIn.x) / (5.0 + 0.05 * waveKIn.x);
+            	float xB = (length(P.xz - waveIn.zw) - waveKIn.y) / (5.0 + 0.05 * waveKIn.y);
+            	return max(exp(-xA * xA) * waveKIn.z, exp(-xB * xB) * waveKIn.w);
+            }
+
+            // energy pulse: flowIn.x = origin along the Senne (cm), flowIn.z = front distance (cm), flowIn.w = strength.
+            // path = distance through the water network from the pulled thread. Zero strength -> nothing evaluated.
+            float energyAt(float path)
+            {
+            	if (flowIn.w <= 0.0) return 0.0;
+            	float x = (path - flowIn.z) / (6.0 + 0.05 * flowIn.z);
+            	float trail = path < flowIn.z ? 0.3 * exp((path - flowIn.z) / (20.0 + 0.1 * flowIn.z)) : 0.0;
+            	return flowIn.w * (exp(-x * x) + trail);
+            }
+
+            float pow4(float x)
+            {
+            	float x2 = x * x;
+            	return x2 * x2;
+            }
+
+            void main()
+            {
+            	// whole-number decodes use a +0.25 margin (fp32 rounding); every packed fraction lies in [0, 1)
+            	vec2 uv0 = system.getSurfaceUVCoord0();
+            	vec2 uv1 = system.getSurfaceUVCoord1();
+            	float t = system.getTimeElapsed();
+            	float along = uv0.x;
+            	float across = uv0.y;
+            	float L = clamp(uv1.x, 0.0, 1.0);
+            	float kind = floor(uv1.y * 0.5 + 0.25);
+            	float fade = clamp(uv1.y - kind * 2.0, 0.0, 1.0);
+            	float edge = smoothstep(0.0, 0.35, across) * smoothstep(1.0, 0.65, across);
+            	vec3 P = system.getSurfacePositionObjectSpace();
+            	vec3 waveCol = vec3(0.72, 0.95, 1.0);
+            	// nearIn = (head x, head z, radius, rest level): the map lights up around the viewer, rests dim elsewhere;
+            	// living water (L) stays lit wherever it is
+            	float prox = 1.0 - smoothstep(nearIn.z * 0.35, nearIn.z, length(P.xz - nearIn.xy));
+            	float lit = mix(nearIn.w, 1.0, prox);
+            	float litL = mix(nearIn.w, 1.0, max(prox, L * 0.8));
+            	// Specs is additive: dark = see-through. Hidden water stays near black until life (L) reaches it.
+            	vec3 col = vec3(0.0);
+            	float a = 0.0;
+            	if (kind < 0.5) {
+            		// the Senne under the threads (+ thin roots to the thread feet)
+            		float wave = waveAt(P);
+            		float band = 0.5 + 0.5 * sin(along * 0.35 - t * 2.5);
+            		float fine = pow4(0.5 + 0.5 * sin(along * 1.3 - t * 4.0 + across * 3.0));
+            		float b2 = band * band;
+            		col = mix(vec3(0.34, 0.62, 1.0), vec3(0.40, 0.85, 1.0), L);
+            		col += vec3(0.65, 0.88, 1.0) * (b2 * b2 * b2 * (0.3 + 0.7 * L) + fine * fine * fine * 0.4 * L);
+            		// while pulled: bands of light run along the river away from the pulled spot, both ways
+            		float flowB = 0.0;
+            		if (flowIn.y > 0.0) {
+            			float fd = abs(along - flowIn.x);
+            			float fb = 0.5 + 0.5 * sin(fd * 0.45 - t * 7.0);
+            			float fb2 = fb * fb;
+            			flowB = fb2 * fb2 * fb2 * flowIn.y * exp(-fd / 90.0);
+            		}
+            		float en = energyAt(abs(along - flowIn.x));
+            		col += waveCol * (wave * 1.3 + flowB * 1.4 + en * 1.5);
+            		a = edge * ((0.75 + 0.25 * L) * litL + 0.6 * wave + 0.7 * flowB + 0.8 * en);
+            	} else if (kind < 1.5) {
+            		// culvert lines: dark until alive, then drops of light run along them
+            		float wave = waveAt(P);
+            		if (L > 0.005 || wave > 0.005) {
+            			float d2 = 0.5 + 0.5 * sin(along * 0.9 - t * 1.6);
+            			d2 *= d2;
+            			float d4 = d2 * d2;
+            			float drops = d4 * d4 * d4 * d2;
+            			col = vec3(0.25, 0.62, 1.0) * (0.5 + 0.5 * L) + vec3(0.6, 0.88, 1.0) * drops * L + waveCol * wave;
+            			a = edge * ((0.04 + 0.4 * L + 0.35 * drops * L) * litL + 0.55 * wave);
+            		}
+            	} else if (kind < 2.5) {
+            		// open water (canal, ditches): steady grey-blue with a soft shimmer
+            		float sh = pow4(0.5 + 0.5 * sin(along * 0.5 - t * 1.2 + across * 6.0));
+            		col = vec3(0.40, 0.62, 0.85) + vec3(0.5, 0.7, 0.9) * sh * sh * 0.4;
+            		a = edge * 0.35 * lit;
+            	} else if (kind < 3.5) {
+            		// threads rising over the map (streams + groundwater), one quad each, facing the start spot:
+            		// along = height 0..1 + 2 * rise start (0.1 s units); across = side + 2 * depth (m, 0 here)
+            		float deepM = floor(across * 0.5 + 0.25);
+            		float side = across - deepM * 2.0;
+            		edge = smoothstep(0.0, 0.35, side) * smoothstep(1.0, 0.65, side);
+            		float T = floor(along * 0.5 + 0.25);
+            		float v = along - T * 2.0;
+            		float seed = fract(T * 0.61803 + 0.137);
+            		float reveal = clamp((t - T * 0.1) / 1.6, 0.0, 1.0);
+            		float vis = reveal * (0.72 + 0.28 * L);
+            		float body = (1.0 - smoothstep(vis * 0.6, vis + 0.001, v)) * step(0.0005, reveal);
+            		float tip = exp(-abs(v - vis) * 28.0) * (1.0 - reveal) * step(0.0005, reveal);
+            		// above the visible part the alpha is 0: nothing to shade there (the quad is as tall as the thread can grow)
+            		if (body + tip > 0.002) {
+            			float wave = waveAt(P);
+            			// a fixed speed: a speed that follows life times the clock would jump each time life is re-uploaded
+            			float p2 = 0.5 + 0.5 * sin(v * 16.0 - t * 2.4 + seed * 40.0);
+            			p2 *= p2;
+            			float p8 = pow4(p2);
+            			float pulse = p8 * p2;
+            			// visible while dormant (Specs is additive: too dark = gone), brighter and fuller when alive
+            			vec3 base = mix(vec3(0.32, 0.64, 1.0), vec3(0.42, 0.92, 1.0), L);
+            			float up = smoothstep(0.0, 1.0, v);
+            			base = mix(base * 0.85, mix(base, vec3(0.75, 0.92, 1.0), 0.5), up);
+            			float taper = mix(1.0, 0.45, up);
+            			col = base + vec3(0.55, 0.86, 1.0) * pulse * (0.45 + 0.55 * L) + vec3(0.75, 0.92, 1.0) * tip * 1.2 + waveCol * wave;
+            			a = edge * (body * ((0.45 + 0.4 * L + 0.25 * pulse * (0.5 + 0.5 * L)) * litL + 0.6 * wave) * taper + tip * 0.6);
+            			// anamorphic: lit where the picture falls, seen from the start spot (window as in FabricCurtain ANA_*)
+            			vec3 d = P - eyeIn.xyz;
+            			float depth = -d.z;
+            			vec2 auv = vec2((d.x / max(depth, 1.0) + 0.25) / 0.5, (d.y / max(depth, 1.0) + 0.46) / 0.61);
+            			float m = anaIn.sample(auv).r * step(5.0, depth);
+            			col = mix(col, vec3(0.86, 0.97, 1.0), m * 0.85);
+            			a = max(a, edge * body * m * 0.95 / max(fade, 0.35));
+            		}
+            	} else if (kind < 4.5) {
+            		// depth to the water table (contours every 2 m): faint; brighter where shallow; fade carries the brightness
+            		float wave = waveAt(P);
+            		float depthM = L * 40.0;
+            		float shallow = 1.0 - smoothstep(2.0, 20.0, depthM);
+            		float wv = 0.5 + 0.5 * sin(along * 0.25 - t * 0.9 + depthM * 0.8);
+            		col = mix(vec3(0.30, 0.55, 0.95), vec3(0.35, 0.88, 1.0), shallow) * (0.8 + 0.4 * pow4(wv)) + waveCol * wave;
+            		a = edge * ((0.3 + 0.5 * shallow) * (0.75 + 0.25 * wv) * lit + 0.8 * wave);
+            	} else if (kind < 5.5) {
+            		// monitoring well: the tube is filled with water up to the measured level (L = level 0..1)
+            		float water = 1.0 - smoothstep(L - 0.008, L + 0.008, along);
+            		float r2 = 0.5 + 0.5 * sin(along * 60.0 - t * 3.0);
+            		r2 *= r2;
+            		float rip = r2 * r2 * r2;
+            		col = mix(vec3(0.85, 0.90, 1.0) * 0.55, vec3(0.25, 0.75, 1.0) + vec3(0.5, 0.85, 1.0) * rip * 0.5, water);
+            		a = edge * mix(0.22, 0.85, water) * lit;
+            	} else if (kind < 6.5) {
+            		// well water-level bead (L = brightness)
+            		vec2 q = vec2(along, across) - 0.5;
+            		float r = length(q) * 2.0;
+            		float glow = exp(-r * r * 5.0);
+            		float core = 1.0 - smoothstep(0.0, 0.3, r);
+            		col = vec3(0.55, 0.90, 1.0) * glow + vec3(1.0) * core * 0.8;
+            		a = (glow * 0.85 + core * 0.4) * L * lit;
+            	} else if (kind < 7.5) {
+            		// start-spot ring on the floor (an annulus mesh with the old quad's uv; ring at 0.8 of the half-size);
+            		// L = 1 while the head is in it (then an inner disc is added)
+            		vec2 q = uv0 - 0.5;
+            		float r = length(q) * 2.5;
+            		float ring = exp(-(r - 1.0) * (r - 1.0) / 0.004);
+            		float breathe = 0.6 + 0.4 * sin(t * 1.6);
+            		float inner = (1.0 - smoothstep(0.2, 1.0, r)) * 0.18 * L;
+            		col = vec3(0.65, 0.92, 1.0);
+            		a = ring * (0.5 * breathe + 0.5 * L) + inner;
+            	} else if (kind < 8.5) {
+            		// groundwater droplet on the floor (quad uv); dark until alive
+            		float wave = waveAt(P);
+            		vec2 q = uv0 - 0.5;
+            		float r = length(q) * 2.0;
+            		float glow = exp(-r * r * 4.0) * (1.0 - smoothstep(0.8, 1.0, r));
+            		float core = 1.0 - smoothstep(0.0, 0.35, r);
+            		float tw = 0.75 + 0.25 * sin(t * 2.3 + P.x * 0.37 + P.z * 0.53);
+            		col = vec3(0.55, 0.88, 1.0) * glow + vec3(0.9, 0.98, 1.0) * core * L + waveCol * wave;
+            		a = (glow * 0.8 + core * 0.5) * ((0.04 + 0.96 * L) * tw + 0.8 * wave);
+            	} else {
+            		// underground stream dash: uv0.x = u + 2 * network distance from the Senne (cm),
+            		// uv0.y = v + 2 * where its stream meets the Senne (cm along the ribbon)
+            		float wave = waveAt(P);
+            		float nd = floor(uv0.x * 0.5 + 0.25);
+            		float jA = floor(uv0.y * 0.5 + 0.25);
+            		float en = energyAt(abs(jA - flowIn.x) + nd);
+            		if (L > 0.005 || wave > 0.005 || en > 0.005) {
+            			float u = uv0.x - nd * 2.0;
+            			float v = uv0.y - jA * 2.0;
+            			float shape = smoothstep(0.0, 0.3, u) * smoothstep(1.0, 0.7, u) * smoothstep(0.0, 0.4, v) * smoothstep(1.0, 0.6, v);
+            			// light runs towards the Senne while dormant, outward once alive (pushed out by the pull); fixed
+            			// speeds blended by life (a speed that follows life times the clock would jump at every upload)
+            			float ko = smoothstep(0.02, 0.1, L);
+            			float run = 0.0;
+            			if (ko < 1.0) run = pow4(0.5 + 0.5 * sin(nd * 0.35 + t * 2.2)) * (1.0 - ko);
+            			if (ko > 0.0) run += pow4(0.5 + 0.5 * sin(nd * 0.35 - t * 3.6)) * ko;
+            			run *= run;
+            			col = vec3(0.35, 0.75, 1.0) * (0.5 + 0.5 * L) + vec3(0.8, 0.96, 1.0) * run * L + waveCol * (wave + en * 1.4);
+            			a = shape * ((0.03 + 0.97 * L) * (0.45 + 0.55 * run) * litL + 0.8 * wave + 0.9 * en);
+            		}
+            	}
+            	result = vec4(col, clamp(a * fade, 0.0, 1.0));
+            }
+        CustomCodeNodeAsset:
+          ClassType1: REFUID
+          String: ""
+        Description:
+          ClassType1: TEXT
+          String: ""
+        Examples:
+          ItemIndex: 0
+          ItemList: "Custom : Input/Output/Global Types : Extra Functions : Procedural Execution : Lighting Loop : System Built-In Values/Functions"
+        ID:
+          Variable: 0
+        Locked:
+          Variable: false
+        Stage:
+          ItemIndex: 1
+          ItemList: "Vertex : Pixel"
+        Title:
+          String: Custom Code
+        UseExternalFile:
+          Variable: false
+        anaIn:
+          ClassType2: TEXTURE_OBJECT_2D
+          Connection0:
+            NodeLevelID: 2
+            PortID: Texture
+        eyeIn:
+          Connection0:
+            NodeLevelID: 1
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        waveIn:
+          Connection0:
+            NodeLevelID: 5
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        nearIn:
+          Connection0:
+            NodeLevelID: 6
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        flowIn:
+          Connection0:
+            NodeLevelID: 7
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        waveKIn:
+          Connection0:
+            NodeLevelID: 8
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ngs_Height:
+          Variable: 400
+        ngs_Version:
+          String: 0.1.0
+        result:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+      PositionX: -59
+      PositionY: 91
+      TemplateID: node_util_custom
+      TemplateVersionMinor: 2
+      Title1: Custom Code
+    Node3:
+      CommentSizeX: 0
+      CommentSizeY: 0
+      DependencyIndex: 3
+      LevelID: 4
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Depth:
+          Variable: 1.0
+        DepthMode:
+          ItemIndex: 0
+          ItemList: "Non-Linear - Normalized [0 to 1] : Linear - Normalized [-1 to 1] : View Space - Non-Normalized [-near to -far]"
+        DontFreezeSpec:
+          Variable: false
+        FinalColor:
+          ClassType1: COLOR
+          Connection0:
+            NodeLevelID: 0
+            PortID: result
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor1:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor2:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor3:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        GSplatPointSize:
+          Variable: 0.0
+        GSplatRotation:
+          Variable: [0.0, 0.0, 0.0, 1.0]
+        GSplatScale:
+          Variable: [0.0, 0.0, 0.0]
+        Motion Vector Pass:
+          ItemIndex: 0
+          ItemList: "Write Velocity and Depth : Discard Velocity but Write Depth : Discard Velocity and Depth"
+        Negative:
+          Variable: false
+        PrevWorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        RayDirection:
+          Variable: [0.0, 1.0, 0.0]
+        RayOrigin:
+          Variable: [0.0, 0.0, 0.0]
+        ShowPrevPos:
+          Variable: false
+        Targets:
+          ItemIndex: 0
+          ItemList: "1 : 2 : 3 : 4"
+        Type:
+          ItemIndex: 0
+          ItemList: "3D : Post Effect : Hair : Gaussian Splatting"
+        WorldNormal:
+          Variable: [0.0, 1.0, 0.0]
+        WorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        WorldTangent:
+          Variable: [0.0, 0.0, 1.0]
+        WriteDepth:
+          Variable: false
+      PositionX: 220
+      PositionY: 90
+      TemplateID: nodes_main_graph
+      Title1: Shader
+      Title2: 3D
+    Node4:
+      DependencyIndex: 4
+      LevelID: 5
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 0.0, -1000.0, -1000.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: wave
+        SortIndex:
+          Variable: 3
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Wave (origin x z, start A, start B)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 330
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Wave (origin x z, start A, start B)
+    Node5:
+      DependencyIndex: 5
+      LevelID: 6
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 10000.0, 100.0, 0.3]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: near
+        SortIndex:
+          Variable: 4
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Near (head x z, radius, rest)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 480
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Near (head x z, radius, rest)
+    Node6:
+      DependencyIndex: 6
+      LevelID: 7
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: flow
+        SortIndex:
+          Variable: 5
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Flow (along, strength, -, -)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 630
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Flow (along, strength, -, -)
+    Node7:
+      DependencyIndex: 7
+      LevelID: 8
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: waveK
+        SortIndex:
+          Variable: 6
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Wave rings (radius A, B, strength A, B)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 780
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Wave rings (radius A, B, strength A, B)
+  IsSubGraph0: true
+  IsSubGraph1: true
+  IsSubGraph2: true
+  IsSubGraph3: true
+  LevelID: 0
+  NodeType: 3
+  PositionX: 0
+  PositionY: 0
+  TemplateID: nodes_main_subgraph
+  Title1: ""
+SystemID: dev.snap.shaders

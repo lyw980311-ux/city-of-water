@@ -1,0 +1,278 @@
+- !<AssetImportMetadata/7a1d7900-0651-4b7a-827e-aa0b68cd8ef3>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 7d053600-2c56-4479-b443-a8396d58c42a
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 7d053600-2c56-4479-b443-a8396d58c42a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> f1a26f11-4a3c-4f82-a9fa-6aeb30f83572
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/f1a26f11-4a3c-4f82-a9fa-6aeb30f83572>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 4edbe97f-0c4d-441c-9df1-c11e0ec51fe3
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    aimAngle: false
+    aimRadius: false
+    audioRange: false
+    beaconHeight: false
+    callWhenHolding: false
+    capacityScale: false
+    completionTime: false
+    connectionFlow: false
+    debugAutoPour: false
+    debugFill: false
+    debugLog: false
+    discoverRadius: false
+    enableBridge: false
+    enableFinalReveal: false
+    extractDelay: false
+    extractThreshold: false
+    fabric: false
+    flowRate: false
+    ghostHint: false
+    groundwaterFlow: false
+    growTime: false
+    guideCarry: false
+    guideDistance: false
+    guideDone: false
+    guideDrop: false
+    guideHold: false
+    guideIntro: false
+    guidePinch: false
+    guideRelease: false
+    guideRetry: false
+    guideSize: false
+    highlightColour: false
+    initialFill: false
+    introTime: false
+    keepConnections: false
+    labelRest: false
+    labelSize: false
+    landmarkBrightness: false
+    landmarksTakeWater: false
+    lineWidth: false
+    mapScale: false
+    maxTransferDistance: false
+    millHouse: false
+    outsideScale: false
+    outsideSpacing: false
+    outsideX: false
+    outsideZ: false
+    placeOutsideMap: false
+    pourHeight: false
+    pourRadius: false
+    pourSound: false
+    pourVolume: false
+    pulseSpeed: false
+    releaseTime: false
+    revealEdgeWidth: false
+    revealSpeed: false
+    ringSpacing: false
+    ringVisibility: false
+    senneFlow: false
+    showGuide: false
+    showLabels: false
+    showOrigin: false
+    streamBrightness: false
+    streamFlow: false
+    streamStrands: false
+    streamWidth: false
+    structureBrightness: false
+    structureColour: false
+    structureMaterial: false
+    structureScale: false
+    toastTime: false
+    waterColour: false
+    waveAmplitude: false
+    wheelSpeed: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - fabric: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      structureMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      pourSound: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      extractThreshold: 0.100000
+      extractDelay: 0.500000
+      pourRadius: !<float> 18.000000
+      pourHeight: !<float> 160.000000
+      aimRadius: !<float> 14.000000
+      aimAngle: !<float> 6.000000
+      keepConnections: true
+      connectionFlow: 0.700000
+      flowRate: !<float> 1.000000
+      senneFlow: !<float> 1.000000
+      streamFlow: 0.850000
+      groundwaterFlow: 0.700000
+      maxTransferDistance: !<float> 400.000000
+      streamWidth: 0.800000
+      streamStrands: !<float> 3.000000
+      growTime: 0.500000
+      releaseTime: 0.900000
+      landmarksTakeWater: false
+      landmarkBrightness: 0.450000
+      mapScale: 1.500000
+      structureScale: !<float> 1.000000
+      capacityScale: !<float> 1.000000
+      ringSpacing: 0.450000
+      placeOutsideMap: true
+      outsideX: !<float> 215.000000
+      outsideZ: !<float> 60.000000
+      outsideSpacing: !<float> 80.000000
+      outsideScale: 2.500000
+      showOrigin: true
+      millHouse: true
+      initialFill: !<float> 0.000000
+      revealSpeed: 2.500000
+      completionTime: !<float> 3.000000
+      revealEdgeWidth: 0.050000
+      waveAmplitude: 0.025000
+      structureBrightness: 1.100000
+      ghostHint: !<float> 0.000000
+      discoverRadius: !<float> 120.000000
+      ringVisibility: !<float> 1.000000
+      callWhenHolding: true
+      beaconHeight: !<float> 120.000000
+      wheelSpeed: !<float> 30.000000
+      lineWidth: 0.300000
+      waterColour: !<Vec3> {x: 0.300000, y: 0.740000, z: 0.880000}
+      highlightColour: !<Vec3> {x: 0.870000, y: 0.980000, z: 1.000000}
+      structureColour: !<Vec3> {x: 1.000000, y: 0.740000, z: 0.420000}
+      streamBrightness: 1.100000
+      pulseSpeed: !<float> 1.000000
+      showLabels: true
+      labelSize: !<float> 1.000000
+      labelRest: 0.550000
+      showGuide: true
+      guideDistance: !<float> 85.000000
+      guideDrop: !<float> 18.000000
+      guideSize: !<float> 1.000000
+      introTime: !<float> 8.000000
+      toastTime: !<float> 5.000000
+      guideIntro: "A City Made of WaternThe Senne shaped Brussels: mills, quays, bridges.nIn 1867-1871 it was buried. Bring it back."
+      guidePinch: Look at the curtain of light ahead.nPinch a thread (thumb + index) and hold.
+      guideHold: "Keep holding:nthe river's water is coming out."
+      guideCarry: Carry it to a glowing ring on the mapnand hold your hand above it.
+      guideRelease: Now let go.nThe water stays and goes back to work.
+      guideRetry: "Almost: hold your hand above a ringnuntil the water reaches it, then let go."
+      guideDone: The water flows there again.nFind the other glowing rings.
+      pourVolume: 0.350000
+      audioRange: !<float> 400.000000
+      enableBridge: true
+      enableFinalReveal: true
+      debugFill: !<float> -1.000000
+      debugAutoPour: false
+      debugLog: true
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input AssignableType_1 fabric {"hint":"FabricCurtain (map frame, threads, grabs, camera)"}'
+    - '// @input Asset.Material structureMaterial {"hint":"CityWater material (Assets/Shaders/CityWater.graphShader); cloned per structure and for the streams"}'
+    - '// @input Asset.AudioTrackAsset pourSound {"hint":"Loop played at the structure while water pours in (optional, spatial; muted in the editor)"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Water interaction"}'
+    - '// @input float extractThreshold = 0.1 {"hint":"Pull / lift share (0..1) at which water starts to come up"}'
+    - '// @input float extractDelay = 0.5 {"hint":"A held pinch starts the water after this many seconds even without pulling"}'
+    - '// @input float pourRadius = 8 {"hint":"Hand within this horizontal distance of a structure (any height up to pourHeight) pours into it (the nearest structure wins), cm"}'
+    - '// @input float pourHeight = 160 {"hint":"Height above the floor up to which the hand still pours, cm"}'
+    - "// @input float aimRadius = 8 {\"hint\":\"From a distance: the hand's ray (or the eye-to-hand line) passing this close to a structure pours into it, cm\"}"
+    - '// @input float aimAngle = 6 {"hint":"...or within this angle, deg (forgiving at long range)"}'
+    - '// @input bool keepConnections = true {"hint":"Once a stream reaches a building, keep it after release: it settles into an arc and goes on pouring"}'
+    - "// @input float connectionFlow = 0.7 {\"hint\":\"Pour rate of a kept connection, share of flowRate (x the source's flow factor)\"}"
+    - '// @input float flowRate = 1 {"hint":"Water units per second while pouring (a structure holds its capacity in units)"}'
+    - '// @input float senneFlow = 1 {"hint":"Flow factor of a Senne (curtain) thread"}'
+    - '// @input float streamFlow = 0.85 {"hint":"Flow factor of an underground stream thread"}'
+    - '// @input float groundwaterFlow = 0.7 {"hint":"Flow factor of a groundwater thread"}'
+    - '// @input float maxTransferDistance = 500 {"hint":"No pouring when the structure is further than this from the source, cm"}'
+    - '// @input float streamWidth = 0.8 {"hint":"Width of each strand of the stream, cm"}'
+    - '// @input float streamStrands = 3 {"hint":"Strands in the stream (1..4)"}'
+    - '// @input float growTime = 0.5 {"hint":"Seconds for the stream to reach the hand"}'
+    - '// @input float releaseTime = 0.9 {"hint":"Seconds for the stream to drain back after release"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Architecture"}'
+    - '// @input bool landmarksTakeWater {"hint":"Landmarks (cathedral, town hall, Manneken Pis, Bourse) take water too; off = shown dimly from the start for orientation, only the places where the river worked take water"}'
+    - '// @input float landmarkBrightness = 0.45 {"hint":"Brightness of the landmarks, 0..1"}'
+    - '// @input float mapScale = 1.5 {"hint":"Floor map (and curtain width) this many times larger, horizontally only; heights stay. 1 = 1:1500"}'
+    - '// @input float structureScale = 1.4 {"hint":"Size of every structure on the map (each has its own size in CityData.ts; above ~1.3 neighbours in the centre overlap)"}'
+    - '// @input float capacityScale = 1 {"hint":"Water needed to fill each structure (x its capacity in CityData.ts)"}'
+    - '// @input float ringSpacing = 0.45 {"hint":"Pour spot (floor ring) radius at most this share of the distance to the nearest other structure"}'
+    - '// @input bool placeOutsideMap {"hint":"Show the structures outside the floor map instead (left and right in rows, facing the viewer)"}'
+    - "// @input float outsideX = 215 {\"hint\":\"Outside: distance from the centre line, cm (the map's edges are at about -166 / +153)\"}"
+    - '// @input float outsideZ = 60 {"hint":"Outside: distance in front of the river line, cm (the viewer starts at 320)"}'
+    - '// @input float outsideSpacing = 80 {"hint":"Outside: distance between rows, cm"}'
+    - '// @input float outsideScale = 2.5 {"hint":"Outside: extra size factor"}'
+    - "// @input bool showOrigin = true {\"hint\":\"Outside: a small disc on the structure's real spot on the map, linked to it by a line of light\"}"
+    - '// @input bool millHouse = true {"hint":"Small mill house beside the wheel"}'
+    - '// @input float initialFill {"hint":"Fill level at start, 0..0.99"}'
+    - '// @input float revealSpeed = 2.5 {"hint":"How fast the visible level follows the water, 1/s"}'
+    - "// @input float completionTime = 3 {\"hint\":\"Seconds of the completion pulse and the wheel's spin-up\"}"
+    - '// @input float revealEdgeWidth = 0.05 {"hint":"Luminous water line at the level, share of the height"}'
+    - '// @input float waveAmplitude = 0.025 {"hint":"Waves on the water line, share of the height"}'
+    - '// @input float structureBrightness = 1.3 {"hint":"Structure brightness"}'
+    - '// @input float ghostHint {"hint":"Faint silhouette above the water level, 0..0.2 (0 = hidden until filled)"}'
+    - '// @input float discoverRadius = 120 {"hint":"Floor ring glows brighter when the head is within this distance, cm"}'
+    - '// @input float ringVisibility = 1 {"hint":"Faint floor ring visible from anywhere, 0..1 (0 = only when the head is near)"}'
+    - '// @input bool callWhenHolding = true {"hint":"While the viewer holds water: unfinished structures call (brighter ring, ripples, beacon)"}'
+    - '// @input float beaconHeight = 120 {"hint":"Height of the beacon line of light over each ring while calling, cm (0 = none)"}'
+    - '// @input float wheelSpeed = 30 {"hint":"Wheel speed once complete, deg/s"}'
+    - '// @input float lineWidth = 0.3 {"hint":"Line thickness (tube radius at scale 1), cm"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Visual direction"}'
+    - '// @input vec3 waterColour = "{0.30, 0.74, 0.88}" {"hint":"Water colour (flowing cyan)", "widget":"color"}'
+    - '// @input vec3 highlightColour = "{1.0, 0.95, 0.85}" {"hint":"Highlight colour (water line, pulses)", "widget":"color"}'
+    - '// @input vec3 structureColour = "{1.0, 0.74, 0.42}" {"hint":"Building colour (warm, so the forms stand apart from the blue water)", "widget":"color"}'
+    - '// @input float streamBrightness = 1.1 {"hint":"Stream brightness"}'
+    - '// @input float pulseSpeed = 1 {"hint":"Speed of the light running along lines and streams"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Guidance"}'
+    - '// @input bool showLabels = true {"hint":"Name and one line over each building"}'
+    - '// @input float labelSize = 1 {"hint":"Label size factor"}'
+    - '// @input float labelRest = 0.45 {"hint":"Label brightness before anything happens there, 0..1 (full when near, called, filling or complete)"}'
+    - '// @input bool showGuide = true {"hint":"Step-by-step guide that follows the view until the first connection, then a line per restored place"}'
+    - '// @input float guideDistance = 85 {"hint":"Guide distance in front of the eyes, cm"}'
+    - '// @input float guideDrop = 18 {"hint":"Guide height below eye level, cm"}'
+    - '// @input float guideSize = 1 {"hint":"Guide text size factor"}'
+    - '// @input float introTime = 8 {"hint":"Seconds of the opening lines before the first instruction"}'
+    - '// @input float toastTime = 5 {"hint":"Seconds a restored-place line stays"}'
+    - '// @input string guideIntro = "A City Made of Water|The Senne shaped Brussels: mills, quays, bridges.|In 1867-1871 it was buried. Bring it back." {"hint":"Line breaks: |"}'
+    - '// @input string guidePinch = "Look at the curtain of light ahead.|Pinch a thread (thumb + index) and hold." {"hint":"Line breaks: |"}'
+    - "// @input string guideHold = \"Keep holding:|the river's water is coming out.\" {\"hint\":\"Line breaks: |\"}"
+    - '// @input string guideCarry = "Carry it to a glowing ring on the map|and hold your hand above it." {"hint":"Line breaks: |"}'
+    - '// @input string guideRelease = "Now let go.|The water stays and goes back to work." {"hint":"Line breaks: |"}'
+    - '// @input string guideRetry = "Almost: hold your hand above a ring|until the water reaches it, then let go." {"hint":"Line breaks: |"}'
+    - '// @input string guideDone = "The water flows there again.|Find the other glowing rings." {"hint":"Line breaks: |"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Audio"}'
+    - '// @input float pourVolume = 0.35 {"hint":"Pour loop volume, 0..1"}'
+    - '// @input float audioRange = 400 {"hint":"Pour loop audible up to this distance, cm"}'
+    - '// @ui {"widget":"separator"}'
+    - '// @ui {"widget":"label", "label":"Experience"}'
+    - '// @input bool enableBridge = true {"hint":"Build the bridges"}'
+    - '// @input bool enableFinalReveal = true {"hint":"Final reveal once all structures are complete (Phase 5: not built yet, logs only)"}'
+    - "// @input float debugFill = -1 {\"hint\":\"Check the look: force every structure's visible level, 0..1 (-1 = off)\"}"
+    - '// @input bool debugAutoPour {"hint":"Editor only: pour into the structures in turn without hands (tests fill, completion, wheel)"}'
+    - '// @input bool debugLog = true {"hint":"Print states to the log (editor)"}'

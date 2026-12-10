@@ -1,0 +1,203 @@
+- !<AssetImportMetadata/c376e7e3-6d1f-4c44-8686-ad11acdddf92>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 6ad0ad84-70d1-427f-b481-595fe3cc006a
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 6ad0ad84-70d1-427f-b481-595fe3cc006a
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> eb75acec-2614-459f-8ae8-8ce05b2c0a73
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/eb75acec-2614-459f-8ae8-8ce05b2c0a73>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 84f0fc69-6c71-405e-a592-c20cc561f8a3
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    camera: false
+    coarseShading: false
+    contourBrightness: false
+    curtainBrightness: false
+    curtainRest: false
+    depthStagger: false
+    directRadius: false
+    distance: false
+    dropTime: false
+    energyFade: false
+    energyInterval: false
+    energySpeed: false
+    energyStrength: false
+    eyeHeight: false
+    grabBand: false
+    groundwaterBrightness: false
+    groundwaterHeight: false
+    groundwaterShare: false
+    headBendAmount: false
+    headBendRadius: false
+    headBendSpan: false
+    liftGain: false
+    liftRadius: false
+    mapGrab: false
+    mapGrabRadius: false
+    mapRest: false
+    maxLift: false
+    maxPull: false
+    maxPullGain: false
+    muteInEditor: false
+    photo: false
+    proximityRadius: false
+    pullWaterVolume: false
+    releaseWobble: false
+    ringRadius: false
+    riseTime: false
+    riverMaterial: false
+    riverWidth: false
+    springDamping: false
+    springStiffness: false
+    streamBrightness: false
+    streamHeight: false
+    streamSpacing: false
+    threadCount: false
+    threadFill: false
+    threadWidth: false
+    topAboveEye: false
+    water: false
+    waterAliveVolume: false
+    waterBaseVolume: false
+    waterNearBoost: false
+    waveSpeed: false
+    wobbleDamping: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - camera: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      water: !<reference.AudioComponent> 00000000-0000-0000-0000-000000000000
+      photo: !<reference.Texture> 00000000-0000-0000-0000-000000000000
+      riverMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      threadCount: !<float> 100.000000
+      distance: !<float> 170.000000
+      eyeHeight: !<float> 150.000000
+      topAboveEye: !<float> 40.000000
+      depthStagger: !<float> 7.000000
+      threadFill: 0.750000
+      riverWidth: !<float> 7.000000
+      riseTime: !<float> 4.000000
+      maxPull: !<float> 55.000000
+      streamSpacing: 1.500000
+      threadWidth: 0.900000
+      muteInEditor: true
+      coarseShading: true
+      curtainBrightness: 1.200000
+      streamBrightness: 0.850000
+      groundwaterBrightness: 0.800000
+      contourBrightness: 0.200000
+      groundwaterShare: 0.280000
+      groundwaterHeight: !<float> 55.000000
+      streamHeight: !<float> 110.000000
+      dropTime: 1.100000
+      waveSpeed: !<float> 80.000000
+      ringRadius: !<float> 25.000000
+      proximityRadius: !<float> 110.000000
+      mapRest: 0.300000
+      curtainRest: 0.650000
+      grabBand: !<float> 4.000000
+      maxPullGain: !<float> 5.000000
+      directRadius: !<float> 6.000000
+      springStiffness: !<float> 35.000000
+      springDamping: !<float> 8.000000
+      releaseWobble: !<float> 18.000000
+      wobbleDamping: 3.500000
+      headBendRadius: !<float> 40.000000
+      headBendAmount: !<float> 12.000000
+      headBendSpan: !<float> 45.000000
+      energySpeed: !<float> 70.000000
+      energyStrength: 0.900000
+      energyFade: 3.500000
+      energyInterval: 2.500000
+      waterBaseVolume: 0.120000
+      waterNearBoost: 0.300000
+      waterAliveVolume: 0.550000
+      pullWaterVolume: 0.450000
+      mapGrab: true
+      mapGrabRadius: !<float> 12.000000
+      liftRadius: !<float> 25.000000
+      maxLift: !<float> 90.000000
+      liftGain: 1.600000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - '// @input SceneObject camera {"hint":"Camera the installation is placed in front of at start"}'
+    - '// @input Component.AudioComponent water {"hint":"Looping water sound, spatialised at the threads"}'
+    - '// @input Asset.Texture photo {"hint":"Anamorphic mask: white = the picture that only lines up from the start spot"}'
+    - '// @input Asset.Material riverMaterial {"hint":"Material for the floor river (SenneFloor)"}'
+    - // @input float threadCount = 140
+    - '// @input float distance = 320 {"hint":"Distance from the user to the river at start, cm (320: the whole curtain fits the SPECS view)"}'
+    - '// @input float eyeHeight = 150 {"hint":"Floor below eye level, cm (no floor detection)"}'
+    - '// @input float topAboveEye = 25 {"hint":"Top of threads above eye level, cm"}'
+    - '// @input float depthStagger = 24 {"hint":"Max random depth stagger between curtain threads, cm (more = stronger anamorphic break-up)"}'
+    - '// @input float threadFill = 0.55 {"hint":"Curtain thread thickness as fraction of spacing"}'
+    - '// @input float riverWidth = 5 {"hint":"Floor river width, cm"}'
+    - '// @input float riseTime = 4 {"hint":"Seconds for the threads to rise out of the river at start"}'
+    - '// @input float maxPull = 55 {"hint":"Max pull, cm"}'
+    - '// @input float streamSpacing = 1.5 {"hint":"Spacing of the threads along the underground streams, cm"}'
+    - '// @input float threadWidth = 0.9 {"hint":"Width of the threads rising over the map (streams, groundwater), cm"}'
+    - '// @input bool muteInEditor = true {"hint":"Mute the water sound in the Lens Studio editor"}'
+    - '// @input bool coarseShading = true {"hint":"On Specs, shade 2x2 pixel blocks where supported (saves GPU; edges stay sharp). Turn off if the picture looks soft"}'
+    - '// @input float curtainBrightness = 1 {"hint":"Curtain brightness (the hero layer), 0.5..1.5"}'
+    - '// @input float streamBrightness = 0.85 {"hint":"Underground stream light (dashes + junction threads), 0..1"}'
+    - '// @input float groundwaterBrightness = 0.8 {"hint":"Groundwater thread brightness, 0..1"}'
+    - '// @input float contourBrightness = 0.2 {"hint":"Water-table contour brightness, 0..1"}'
+    - '// @input float groundwaterShare = 0.28 {"hint":"Share of groundwater points that grow a thread, 0..1 (denser where the water is shallow)"}'
+    - '// @input float groundwaterHeight = 55 {"hint":"Tallest groundwater thread (shallow water), cm"}'
+    - '// @input float streamHeight = 110 {"hint":"Tallest stream thread (where it meets the Senne), cm"}'
+    - '// @input float dropTime = 1.1 {"hint":"Seconds for a droplet to run down a pulled thread"}'
+    - '// @input float waveSpeed = 80 {"hint":"Speed of the light ring across the floor, cm/s"}'
+    - '// @input float ringRadius = 25 {"hint":"Start-spot ring radius, cm; the curtain shimmers once when the head enters it"}'
+    - "// @input float proximityRadius = 110 {\"hint\":\"Things light up within this distance of the viewer's head, cm\"}"
+    - '// @input float mapRest = 0.3 {"hint":"Brightness of the map layers away from the viewer, 0..1 (living water stays lit)"}'
+    - '// @input float curtainRest = 0.65 {"hint":"Brightness of the curtain away from the viewer, 0..1 (the picture keeps its light)"}'
+    - '// @input float grabBand = 4 {"hint":"Threads on each side of the pinched one that come along (soft falloff)"}'
+    - '// @input float maxPullGain = 5 {"hint":"Max pull gain from a distance: cm of pull per cm the hand drops"}'
+    - '// @input float directRadius = 6 {"hint":"Pinching within this distance of a thread grabs it directly, cm"}'
+    - '// @input float springStiffness = 35 {"hint":"Spring-back stiffness after a release, 1/s^2 (higher = snappier)"}'
+    - '// @input float springDamping = 8 {"hint":"Spring-back damping (8 with stiffness 35: one soft overshoot, settles in ~1 s)"}'
+    - '// @input float releaseWobble = 18 {"hint":"Sideways flick a released thread gets, cm/s (0 = none)"}'
+    - '// @input float wobbleDamping = 3.5 {"hint":"How fast the sideways wobble settles (higher = calmer)"}'
+    - '// @input float headBendRadius = 40 {"hint":"Curtain threads within this distance of the head bend away from it, cm (0 = off)"}'
+    - '// @input float headBendAmount = 12 {"hint":"How far the nearest threads bend away from the head, cm"}'
+    - '// @input float headBendSpan = 45 {"hint":"Vertical reach of the bend above and below head height, cm"}'
+    - '// @input float energySpeed = 70 {"hint":"Speed of the light pulse from a pinched thread along the Senne and out through the culverts, cm/s"}'
+    - '// @input float energyStrength = 0.9 {"hint":"Brightness of the pulse, 0..1.5 (0 = off)"}'
+    - '// @input float energyFade = 3.5 {"hint":"Seconds for a pulse to fade out"}'
+    - '// @input float energyInterval = 2.5 {"hint":"While a thread is pulled hard, a new pulse every this many seconds"}'
+    - '// @input float waterBaseVolume = 0.12 {"hint":"Quiet murmur of the river while it still sleeps, 0..1"}'
+    - '// @input float waterNearBoost = 0.3 {"hint":"Extra water sound when you stand close to the threads, 0..1"}'
+    - '// @input float waterAliveVolume = 0.55 {"hint":"Water sound once the whole river is alive, 0..1"}'
+    - '// @input float pullWaterVolume = 0.35 {"hint":"Second water sound at the pulled thread, follows the pull, 0..1 (0 = off)"}'
+    - '// @input bool mapGrab = true {"hint":"Pinch the stream and groundwater threads on the map and lift them"}'
+    - '// @input float mapGrabRadius = 8 {"hint":"A close pinch within this distance of a map thread (and no more than 10 cm above its top) grabs it, cm"}'
+    - '// @input float liftRadius = 25 {"hint":"Map threads within this distance of the pinch lift together (soft falloff), cm"}'
+    - '// @input float maxLift = 90 {"hint":"How high a map thread can be lifted, cm"}'
+    - '// @input float liftGain = 1.6 {"hint":"cm of lift per cm the hand rises (close pinch; from a distance it scales with the distance)"}'

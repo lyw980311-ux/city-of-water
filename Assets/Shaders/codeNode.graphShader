@@ -1,0 +1,474 @@
+SchemaVersion: 1
+Nodes:
+  ChildNodes:
+    Node0:
+      DependencyIndex: 0
+      LevelID: 2
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        DepthMap:
+          Variable: false
+        ExtraOutputs:
+          Variable: false
+        Group:
+          String: ""
+        PixelSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        ScriptName:
+          String: photoTex
+        SortIndex:
+          Variable: 0
+        Texture:
+          ClassType2: TEXTURE_OBJECT_2D
+          IOType: 1
+        TextureSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        Title:
+          String: Old Photo
+        Tooltip:
+          String: ""
+      PositionX: -380
+      PositionY: 54
+      TemplateID: nodes_inputs_parameters_texture2d_object
+      TemplateVersionMinor: 1
+      Title1: Texture 2D Object Parameter
+      Title2: Old Photo
+    Node1:
+      DependencyIndex: 1
+      LevelID: 1
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        DepthMap:
+          Variable: false
+        ExtraOutputs:
+          Variable: false
+        Group:
+          String: ""
+        PixelSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        ScriptName:
+          String: maskTex
+        SortIndex:
+          Variable: 1
+        Texture:
+          ClassType2: TEXTURE_OBJECT_2D
+          IOType: 1
+        TextureSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        Title:
+          String: River Mask
+        Tooltip:
+          String: ""
+      PositionX: -380
+      PositionY: 260
+      TemplateID: nodes_inputs_parameters_texture2d_object
+      TemplateVersionMinor: 1
+      Title1: Texture 2D Object Parameter
+      Title2: River Mask
+    Node2:
+      DependencyIndex: 2
+      LevelID: 0
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Code:
+          ClassType1: TEXT
+          String: |-
+            input_texture_2d photoIn;
+            input_texture_2d maskIn;
+            input_texture_2d presentIn;
+            input_vec4 nearIn;
+            input_vec4 glowIn;
+            input_vec4 hoverIn;
+            output_vec4 result;
+
+            // sin-free hash: cheap, and stable for large arguments on mobile GPUs
+            float hash12(vec2 p)
+            {
+            	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+            	p3 += dot(p3, p3.yzx + 33.33);
+            	return fract((p3.x + p3.y) * p3.z);
+            }
+
+            float vnoise(vec2 p)
+            {
+            	vec2 i = floor(p);
+            	vec2 f = fract(p);
+            	f = f * f * (3.0 - 2.0 * f);
+            	return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x), mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x), f.y);
+            }
+
+            void main()
+            {
+            	// uv0 = anamorphic window UV of the thread's centre line as seen from the start spot (set by the script)
+            	// uv1.x = s + 2 * (lifeQ + 101 * dropQ): s = 0 top .. 1 river (varies), lifeQ = round(life * 100),
+            	//         dropQ = 0 none, else 1 + round(droplet position * 100) (both constant along a thread)
+            	// uv1.y = shade + 2 * thread index (the index gives each thread its own dormant phase, steady when it bends).
+            	// Packed whole numbers never vary inside a triangle; +0.25 decode margin (fp32 rounding).
+            	// glowIn = (brightness, shimmer 0..1, -, -); nearIn = (head x, head z, radius, rest level) and
+            	// hoverIn = (band centre x, band half width, hover 0..1, grab 0..1), both in object space.
+            	// Branches below are on per-thread or per-curtain values, so they stay coherent.
+            	vec2 uv0 = system.getSurfaceUVCoord0();
+            	vec2 uv1 = system.getSurfaceUVCoord1();
+            	float t = system.getTimeElapsed();
+            	float q = floor(uv1.x * 0.5 + 0.25);
+            	float dq = floor((q + 0.5) * (1.0 / 101.0));
+            	float L = clamp((q - dq * 101.0) * 0.01, 0.0, 1.0);
+            	float s = clamp(uv1.x - q * 2.0, 0.0, 1.0);
+            	float bright = glowIn.x;
+            	float flash = glowIn.y;
+            	float idx = floor(uv1.y * 0.5 + 0.25);
+            	float shade = clamp(uv1.y - idx * 2.0, 0.0, 1.0);
+            	float v = 1.0 - s;
+            	vec3 col = vec3(0.0);
+            	// dormant: blue threads with a soft light rising up each one; deep blue at the river, paler at the top
+            	if (L < 0.999) {
+            		float p = 0.5 + 0.5 * sin(v * 34.0 - t * 2.6 + idx * 1.7);
+            		float p2 = p * p;
+            		vec3 dead = mix(vec3(0.34, 0.66, 1.0), vec3(0.60, 0.84, 1.0), smoothstep(0.0, 1.0, v)) * (0.86 + 0.26 * p2 * p2);
+            		col = dead * (1.0 - L);
+            	}
+            	// alive: water running down the threads
+            	if (L > 0.001) {
+            		float g = vnoise(vec2(uv0.x * 70.0, v * 24.0 + t * 2.4));
+            		float g2 = g * g;
+            		col += (vec3(0.30, 0.85, 1.0) + vec3(0.80, 0.97, 1.0) * (g2 * g2 * g)) * L;
+            	}
+            	// anamorphic: the pieces line up into the picture only from the start spot
+            	// (the picture has a black border and clamps, so no window test is needed)
+            	float m = photoIn.sample(uv0).r;
+            	col = mix(col, vec3(0.88, 0.98, 1.0), m * 0.85);
+            	col *= 0.85 + 0.25 * shade;
+            	// droplet running down a pulled thread, with a short trail above it
+            	float drop = 0.0;
+            	float trail = 0.0;
+            	if (dq > 0.5) {
+            		float x = s - (dq - 1.0) * 0.01;
+            		drop = exp(-x * x * 1600.0);
+            		trail = step(x, 0.0) * exp(x * 9.0) * 0.5;
+            	}
+            	col += vec3(0.88, 0.98, 1.0) * (drop * 2.0 + trail * 0.7);
+            	// alignment moment: the head entered the start spot -> one shimmer over the whole curtain
+            	if (flash > 0.0) {
+            		float n = vnoise(vec2(uv0.x * 260.0, uv0.y * 50.0 + t * 7.0));
+            		float n2 = n * n;
+            		col = col * (1.0 + 0.5 * flash) + vec3(0.85, 0.97, 1.0) * (n2 * n2 * flash * 1.6);
+            	}
+            	// near the head the threads light up; further away they rest dimmer (the picture keeps its light)
+            	vec3 P = system.getSurfacePositionObjectSpace();
+            	float prox = 1.0 - smoothstep(nearIn.z * 0.35, nearIn.z, length(P.xz - nearIn.xy));
+            	float lit = mix(nearIn.w, 1.0, max(prox, L * 0.8));
+            	// hover / grab: a soft band of light on the threads the hand points at, running down them while held
+            	float hl = 0.0;
+            	if (hoverIn.z + hoverIn.w > 0.0) {
+            		float bx = (P.x - hoverIn.x) / max(0.5, hoverIn.y);
+            		float cx = (P.x - hoverIn.x) * 1.25;
+            		hl = exp(-2.0 * bx * bx) * (0.30 * hoverIn.z + 0.55 * hoverIn.w) + exp(-cx * cx) * 0.45 * max(hoverIn.z, hoverIn.w);
+            		// fixed speed, blended in by the grab (a speed that changes times the clock would jump the phase)
+            		hl *= mix(0.75 + 0.25 * sin(v * 20.0), 0.75 + 0.25 * sin(v * 20.0 - t * 8.0), hoverIn.w);
+            		col += vec3(0.70, 0.93, 1.0) * hl;
+            	}
+            	col *= bright * mix(lit, 1.0, max(m, hl));
+            	float a = (0.8 + 0.2 * max(m, L)) * smoothstep(1.0, 0.95, v) * smoothstep(0.0, 0.015, v);
+            	a = clamp(max(a * mix(0.55 + 0.45 * lit, 1.0, m), max(drop + trail, hl)) * (0.8 + 0.2 * bright + 0.3 * flash), 0.0, 1.0);
+            	result = vec4(col, a);
+            }
+        CustomCodeNodeAsset:
+          ClassType1: REFUID
+          String: ""
+        Description:
+          ClassType1: TEXT
+          String: ""
+        Examples:
+          ItemIndex: 0
+          ItemList: "Custom : Input/Output/Global Types : Extra Functions : Procedural Execution : Lighting Loop : System Built-In Values/Functions"
+        ID:
+          Variable: 0
+        Locked:
+          Variable: false
+        Stage:
+          ItemIndex: 1
+          ItemList: "Vertex : Pixel"
+        Title:
+          String: Custom Code
+        UseExternalFile:
+          Variable: false
+        maskIn:
+          ClassType2: TEXTURE_OBJECT_2D
+          Connection0:
+            NodeLevelID: 1
+            PortID: Texture
+        presentIn:
+          ClassType2: TEXTURE_OBJECT_2D
+          Connection0:
+            NodeLevelID: 5
+            PortID: Texture
+        photoIn:
+          ClassType2: TEXTURE_OBJECT_2D
+          Connection0:
+            NodeLevelID: 2
+            PortID: Texture
+        nearIn:
+          Connection0:
+            NodeLevelID: 6
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        glowIn:
+          Connection0:
+            NodeLevelID: 7
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        hoverIn:
+          Connection0:
+            NodeLevelID: 8
+            PortID: Output
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ngs_Height:
+          Variable: 400
+        ngs_Version:
+          String: 0.1.0
+        result:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+      PositionX: -59
+      PositionY: 91
+      TemplateID: node_util_custom
+      TemplateVersionMinor: 2
+      Title1: Custom Code
+    Node3:
+      CommentSizeX: 0
+      CommentSizeY: 0
+      DependencyIndex: 3
+      LevelID: 4
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Depth:
+          Variable: 1.0
+        DepthMode:
+          ItemIndex: 0
+          ItemList: "Non-Linear - Normalized [0 to 1] : Linear - Normalized [-1 to 1] : View Space - Non-Normalized [-near to -far]"
+        DontFreezeSpec:
+          Variable: false
+        FinalColor:
+          ClassType1: COLOR
+          Connection0:
+            NodeLevelID: 0
+            PortID: result
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor1:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor2:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        FinalColor3:
+          ClassType1: COLOR
+          Variable: [1.0, 1.0, 1.0, 1.0]
+        GSplatPointSize:
+          Variable: 0.0
+        GSplatRotation:
+          Variable: [0.0, 0.0, 0.0, 1.0]
+        GSplatScale:
+          Variable: [0.0, 0.0, 0.0]
+        Motion Vector Pass:
+          ItemIndex: 0
+          ItemList: "Write Velocity and Depth : Discard Velocity but Write Depth : Discard Velocity and Depth"
+        Negative:
+          Variable: false
+        PrevWorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        RayDirection:
+          Variable: [0.0, 1.0, 0.0]
+        RayOrigin:
+          Variable: [0.0, 0.0, 0.0]
+        ShowPrevPos:
+          Variable: false
+        Targets:
+          ItemIndex: 0
+          ItemList: "1 : 2 : 3 : 4"
+        Type:
+          ItemIndex: 0
+          ItemList: "3D : Post Effect : Hair : Gaussian Splatting"
+        WorldNormal:
+          Variable: [0.0, 1.0, 0.0]
+        WorldPosition:
+          Variable: [0.0, 0.0, 0.0]
+        WorldTangent:
+          Variable: [0.0, 0.0, 1.0]
+        WriteDepth:
+          Variable: false
+      PositionX: 220
+      PositionY: 90
+      TemplateID: nodes_main_graph
+      Title1: Shader
+      Title2: 3D
+    Node4:
+      DependencyIndex: 4
+      LevelID: 5
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        DepthMap:
+          Variable: false
+        ExtraOutputs:
+          Variable: false
+        Group:
+          String: ""
+        PixelSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        ScriptName:
+          String: presentTex
+        SortIndex:
+          Variable: 2
+        Texture:
+          ClassType2: TEXTURE_OBJECT_2D
+          IOType: 1
+        TextureSize:
+          IOType: 1
+          Variable: [0.0, 0.0]
+        Title:
+          String: Present Photo
+        Tooltip:
+          String: ""
+      PositionX: -380
+      PositionY: 460
+      TemplateID: nodes_inputs_parameters_texture2d_object
+      TemplateVersionMinor: 1
+      Title1: Texture 2D Object Parameter
+      Title2: Present Photo
+    Node5:
+      DependencyIndex: 5
+      LevelID: 6
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 10000.0, 100.0, 0.6]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: near
+        SortIndex:
+          Variable: 3
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Near (head x z, radius, rest)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 620
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Near (head x z, radius, rest)
+    Node6:
+      DependencyIndex: 6
+      LevelID: 7
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [1.2, 0.0, 0.0, 0.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: glow
+        SortIndex:
+          Variable: 4
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Glow (brightness, shimmer, -, -)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 770
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Glow (brightness, shimmer, -, -)
+    Node7:
+      DependencyIndex: 7
+      LevelID: 8
+      NodeCount: 0
+      NodeType: 1
+      Ports:
+        Channels:
+          ItemIndex: 1
+          ItemList: "xyzw : rgba : xyz : rgb : xy : x"
+        Default:
+          Variable: [0.0, 5.0, 0.0, 0.0]
+        EnableMax:
+          Variable: false
+        EnableMin:
+          Variable: false
+        Group:
+          String: ""
+        Max:
+          Variable: 1000.0
+        Min:
+          Variable: -1000.0
+        Output:
+          IOType: 1
+          Variable: [0.0, 0.0, 0.0, 0.0]
+        ScriptName:
+          String: hover
+        SortIndex:
+          Variable: 5
+        Step:
+          Variable: 0.009999999776482582
+        Title:
+          String: Hover (band x, half width, hover, grab)
+        Tooltip:
+          String: ""
+      PositionX: -313
+      PositionY: 920
+      TemplateID: nodes_inputs_parameters_float
+      Title1: Float Parameter
+      Title2: Hover (band x, half width, hover, grab)
+  IsSubGraph0: true
+  IsSubGraph1: true
+  IsSubGraph2: true
+  IsSubGraph3: true
+  LevelID: 0
+  NodeType: 3
+  PositionX: 0
+  PositionY: 0
+  TemplateID: nodes_main_subgraph
+  Title1: ""
+SystemID: dev.snap.shaders
